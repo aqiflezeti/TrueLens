@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>TrueLens</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:           #ef4444;
+      --red-light:     #fef2f2;
+      --red-border:    #fca5a5;
+      --yellow:        #f59e0b;
+      --yellow-light:  #fffbeb;
+      --yellow-border: #fde68a;
+      --green:         #10b981;
+      --blue:          #3b82f6;
+      --gray-50:       #f9fafb;
+      --gray-100:      #f3f4f6;
+      --gray-200:      #e5e7eb;
+      --gray-400:      #9ca3af;
+      --gray-500:      #6b7280;
+      --gray-600:      #4b5563;
+      --gray-700:      #374151;
+      --gray-800:      #1f2937;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      font-size: 13px;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      padding: 12px 14px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .header-logo { font-size: 20px; line-height: 1; }
+    .header-name { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
+    .header-tagline { font-size: 10px; opacity: 0.6; margin-top: 1px; }
+
+    /* ── Re-analyze button ── */
+    #analyzeBtn {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: white;
+      padding: 5px 11px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.2s, opacity 0.2s;
+      white-space: nowrap;
+    }
+    #analyzeBtn:hover:not(:disabled) { background: rgba(255,255,255,0.22); }
+    #analyzeBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-spin {
+      display: none;
+      width: 11px; height: 11px;
+      border: 2px solid white;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    #analyzeBtn.loading .btn-spin  { display: block; }
+    #analyzeBtn.loading .btn-label { display: none;  }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Status bar ── */
+    #statusBar {
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--gray-200);
+      background: white;
+      min-height: 38px;
+    }
+    #statusBar.analyzing { background: #eff6ff; border-bottom-color: #bfdbfe; color: #1d4ed8; }
+    #statusBar.done      { background: #ecfdf5; border-bottom-color: #86efac; color: #166534; }
+    #statusBar.clean     { background: #ecfdf5; border-bottom-color: #86efac; color: #166534; }
+    #statusBar.error     { background: var(--red-light); border-bottom-color: var(--red-border); color: #991b1b; }
+
+    .status-spinner {
+      width: 13px; height: 13px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* ── Engine badge ── */
+    .engine-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .engine-badge.web   { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .engine-badge.local { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+    /* ── Summary badges ── */
+    #summary {
+      display: none;
+      padding: 10px 14px;
+      gap: 8px;
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    #summary.visible { display: flex; }
+
+    .badge {
+      flex: 1; padding: 9px 8px; border-radius: 10px;
+      text-align: center; display: flex; flex-direction: column;
+      align-items: center; gap: 3px;
+    }
+    .badge-red    { background: var(--red-light);   border: 1px solid var(--red-border);    }
+    .badge-yellow { background: var(--yellow-light); border: 1px solid var(--yellow-border); }
+
+    .badge-count { font-size: 26px; font-weight: 800; line-height: 1; }
+    .badge-red    .badge-count { color: var(--red);    }
+    .badge-yellow .badge-count { color: var(--yellow); }
+    .badge-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.5px; color: var(--gray-500);
+    }
+
+    /* ── Flag cards ── */
+    #flags { padding: 10px 12px 4px; }
+
+    .flag-card {
+      margin-bottom: 10px; border-radius: 9px; overflow: hidden;
+      border: 1px solid; background: white;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+    .flag-card.red    { border-color: var(--red-border);    }
+    .flag-card.yellow { border-color: var(--yellow-border); }
+
+    .flag-card-header {
+      padding: 6px 10px; display: flex; align-items: center;
+      gap: 6px; font-size: 10px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.6px; border-bottom: 1px solid;
+    }
+    .flag-card.red    .flag-card-header { background: var(--red-light);   color: #b91c1c; border-color: var(--red-border);    }
+    .flag-card.yellow .flag-card-header { background: var(--yellow-light); color: #92400e; border-color: var(--yellow-border); }
+
+    .flag-card-body { padding: 9px 11px 10px; }
+
+    .flag-quoted {
+      font-size: 12px; color: var(--gray-700); line-height: 1.55;
+      font-style: italic; margin-bottom: 7px; word-break: break-word;
+    }
+    .flag-quoted::before { content: '\201C'; }
+    .flag-quoted::after  { content: '\201D'; }
+
+    .flag-reason {
+      font-size: 11px; color: var(--gray-600); line-height: 1.5;
+      padding-top: 7px; border-top: 1px solid var(--gray-100); word-break: break-word;
+    }
+    .flag-reason-label { font-weight: 700; color: var(--gray-700); }
+
+    .flag-source {
+      margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--gray-100);
+    }
+    .flag-source a {
+      font-size: 10px; color: var(--blue); text-decoration: none;
+    }
+    .flag-source a:hover { text-decoration: underline; }
+
+    /* ── Empty / loading ── */
+    .empty-state { text-align: center; padding: 34px 20px 24px; color: var(--gray-400); }
+    .empty-icon  { font-size: 38px; margin-bottom: 10px; line-height: 1; }
+    .empty-state h3 { font-size: 14px; font-weight: 700; color: var(--gray-600); margin-bottom: 6px; }
+    .empty-state p  { font-size: 12px; line-height: 1.6; color: var(--gray-500); }
+
+    /* ── Disclaimer ── */
+    .disclaimer {
+      margin: 4px 12px 14px; padding: 8px 10px;
+      border-radius: 7px; font-size: 10px; line-height: 1.5;
+    }
+    .disclaimer.web-search    { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+    .disclaimer.training-only { background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-brand">
+      <span class="header-logo">🔍</span>
+      <div>
+        <div class="header-name">TrueLens</div>
+        <div class="header-tagline">AI Fact Checker</div>
+      </div>
+    </div>
+    <button id="analyzeBtn" title="Re-analyze this page">
+      <div class="btn-spin"></div>
+      <span class="btn-label">⟳ Analyze</span>
+    </button>
+  </div>
+
+  <div id="statusBar" class="analyzing">
+    <div class="status-spinner"></div>
+    <span id="statusText">Analyzing page…</span>
+    <span id="engineBadge" class="engine-badge" style="display:none"></span>
+  </div>
+
+  <div id="summary">
+    <div class="badge badge-red">
+      <div class="badge-count" id="redCount">0</div>
+      <div class="badge-label">🚨 Red Flags</div>
+    </div>
+    <div class="badge badge-yellow">
+      <div class="badge-count" id="yellowCount">0</div>
+      <div class="badge-label">⚠️ Yellow Flags</div>
+    </div>
+  </div>
+
+  <div id="flags"></div>
+
+  <div id="disclaimer" class="disclaimer training-only">
+    🔍 Uses DuckDuckGo search + Ollama LLM for fact-checking. Verify important claims independently.
+  </div>
+
+  <script src="sidebar.js"></script>
+</body>
+</html>

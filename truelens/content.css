@@ -1,0 +1,39 @@
+/* TrueLens content script styles */
+
+/* Ad blocking - hide common ad elements */
+.ad, .ads, .ad-container, .ad-space, .advertisement,
+.google-ads, .adsense, .ad-banner, .ad-unit, .ad-wrapper,
+[data-ad], [data-ad-id], [data-ad-slot], iframe[src*="doubleclick"],
+iframe[src*="googlesyndication"], iframe[src*="amazon-adsystem"],
+iframe[src*="rubiconproject"], .ad-placeholder {
+  display: none !important;
+}
+
+.truelens-hl {
+  border-radius: 2px;
+  cursor: help;
+  position: relative;
+  transition: background-color 0.15s ease;
+}
+
+/* Red flag highlight */
+.truelens-hl--red {
+  background-color: rgba(239, 68, 68, 0.22);
+  border-bottom: 2px solid #ef4444;
+  padding-bottom: 1px;
+}
+
+.truelens-hl--red:hover {
+  background-color: rgba(239, 68, 68, 0.42);
+}
+
+/* Yellow flag highlight */
+.truelens-hl--yellow {
+  background-color: rgba(245, 158, 11, 0.22);
+  border-bottom: 2px solid #f59e0b;
+  padding-bottom: 1px;
+}
+
+.truelens-hl--yellow:hover {
+  background-color: rgba(245, 158, 11, 0.42);
+}
